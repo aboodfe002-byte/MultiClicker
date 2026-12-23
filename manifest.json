@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "MultiClicker - نقر متزامن",
+  "version": "1.0",
+  "description": "حدد نقاطًا في عدة تبويبات ونوافذ وانقر عليها كلها في نفس الوقت عدد المرات الذي تريده.",
+  "permissions": ["scripting", "storage", "tabs", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "MultiClicker" }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عداد النقرات - صفحة تجربة</title>
+<style>
+  body { font-family: Tahoma, sans-serif; margin: 0; padding: 16px; background: #f4f6f8; color: #222; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .top { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat { background: #fff; border-radius: 10px; padding: 8px 16px; box-shadow: 0 1px 3px #0002; }
+  .stat b { font-size: 26px; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .box { user-select: none; cursor: pointer; border-radius: 12px; padding: 24px 8px; text-align: center; color: #fff; font-size: 18px; transition: transform .05s, filter .05s; }
+  .box:active, .box.flash { transform: scale(.96); filter: brightness(1.25); }
+  .box .n { font-size: 40px; font-weight: bold; display: block; }
+  .box small { opacity: .85; }
+  button.reset { padding: 8px 16px; border: 0; border-radius: 8px; background: #333; color: #fff; cursor: pointer; font: inherit; }
+  #log { margin-top: 14px; font: 12px monospace; direction: ltr; color: #555; max-height: 110px; overflow: auto; background: #fff; padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div><h1>صفحة تجربة MultiClicker</h1><small>حدّد أي مربع بالبرنامج وشاهد العدّاد يزيد</small></div>
+    <div class="stat">المجموع<b id="total">0</b></div>
+    <div class="stat">نقرة / ثانية<b id="cps">0</b></div>
+    <div class="stat">نقرات «حقيقية»<b id="trusted">0</b></div>
+    <button class="reset" id="reset">تصفير</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div id="log"></div>
+<script>
+  const colors = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00897b"];
+  const grid = document.getElementById("grid");
+  const counts = [], els = [];
+  let total = 0, trusted = 0, stamps = [];
+  colors.forEach((c, i) => {
+    const d = document.createElement("div");
+    d.className = "box"; d.style.background = c;
+    d.innerHTML = `المربع ${i + 1}<span class="n">0</span><small>آخر نقرة: —</small>`;
+    d.addEventListener("click", (e) => {
+      counts[i] = (counts[i] || 0) + 1; total++;
+      if (e.isTrusted) trusted++;
+      stamps.push(performance.now());
+      d.querySelector(".n").textContent = counts[i];
+      d.querySelector("small").textContent = `آخر نقرة: (${Math.round(e.offsetX)}, ${Math.round(e.offsetY)})`;
+      d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 40);
+      const log = document.getElementById("log");
+      log.insertAdjacentHTML("afterbegin", `#${total} box${i + 1} @ ${Math.round(e.clientX)},${Math.round(e.clientY)} trusted=${e.isTrusted}<br>`);
+      while (log.children.length > 60) log.lastChild.remove();
+    });
+    grid.append(d); els.push(d);
+  });
+  setInterval(() => {
+    const now = performance.now();
+    stamps = stamps.filter((t) => now - t < 1000);
+    document.getElementById("cps").textContent = stamps.length;
+    document.getElementById("total").textContent = total;
+    document.getElementById("trusted").textContent = trusted;
+  }, 100);
+  document.getElementById("reset").onclick = () => {
+    total = trusted = 0; stamps = []; counts.length = 0;
+    els.forEach((d) => { d.querySelector(".n").textContent = 0; });
+    document.getElementById("log").innerHTML = "";
+  };
+</script>
+</body>
+</html>
